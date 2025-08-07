@@ -1,0 +1,242 @@
+<!-- Author: Angelo Aspris -->
+<!-- Subject: Life Cycle, Financial Analysis (Game) -->
+<!-- Date: August, 2025 -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corporate Lifecycle Financials Matching Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .feedback-card {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-900 tracking-tight">Corporate Lifecycle Matching Game</h1>
+            <p class="mt-2 text-lg text-gray-600">Match the financial profile to the correct lifecycle stage.</p>
+        </header>
+
+        <!-- Game Area -->
+        <div id="game-area">
+            <main>
+                <div class="bg-white/50 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-gray-200 mb-8">
+                    <h2 id="company-name" class="text-3xl font-bold text-gray-900 h-10 text-center">? ? ?</h2>
+                    <p id="company-year" class="text-md text-gray-500 font-medium"></p>
+                    <p id="company-description" class="mt-4 text-gray-700 max-w-4xl"></p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div class="lg:col-span-2">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Key Characteristics</h3>
+                        <div id="analysis-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Income Statement</h3>
+                        <table class="w-full text-sm text-left text-gray-600">
+                            <tbody id="income-statement-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Balance Sheet</h3>
+                        <table class="w-full text-sm text-left text-gray-600">
+                            <tbody id="balance-sheet-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">Cash Flow Statement</h3>
+                        <table class="w-full text-sm text-left text-gray-600">
+                            <tbody id="cash-flow-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <!-- Guessing and Feedback Section -->
+        <div class="bg-white rounded-xl shadow-sm p-6 sticky bottom-4 z-10 mt-8 border border-gray-200">
+            <div id="feedback-container" class="text-center mb-4"></div>
+            <h3 class="text-center text-lg font-semibold text-gray-800 mb-4">Which lifecycle stage is this?</h3>
+            <div id="guess-buttons" class="flex flex-wrap items-center justify-center gap-3">
+                <!-- Guess buttons will be generated here -->
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="hidden text-center py-20">
+             <h2 class="text-4xl font-bold text-green-600">Congratulations!</h2>
+             <p class="text-xl text-gray-700 mt-2">You've successfully matched all company stages.</p>
+             <button id="play-again-button" class="mt-8 px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 transition-colors">Play Again</button>
+        </div>
+
+
+        <footer class="text-center mt-12 text-xs text-gray-500">
+            <p>Disclaimer: All financial figures are simplified and adapted from publicly available SEC filings for educational purposes. Any issues and errors are to be reported to angelo.aspris@sydney.edu.au</p>
+        </footer>
+    </div>
+
+    <script>
+        const financialData = {
+          'pre-revenue': { id: 'pre-revenue', label: 'Pre-Revenue', companyName: 'Moderna (Pre-Product)', year: 'c. 2019', description: 'A biotech firm is heavily investing in research and development before its first major product launch. Its focus is on innovation and securing funding to cover a significant burn rate.', incomeStatement: { 'Revenue': 60, 'Research & Development': -465, 'General & Administrative': -121, 'Operating Income': -526, 'Interest & Other Income': 35, 'Net Income': -514, }, balanceSheet: { 'Cash & Investments': 1250, 'Other Current Assets': 150, 'Property, Plant & Equipment': 200, 'Total Assets': 1600, 'Accounts Payable': 80, 'Accrued Liabilities': 120, 'Long-term Debt': 30, 'Total Liabilities': 230, 'Total Equity': 1370, }, cashFlow: { 'Cash from Operations (CFO)': -450, 'Cash from Investing (CFI)': -600, 'Cash from Financing (CFF)': 1700, 'Net Change in Cash': 650, }, analysis: [ { title: 'Zero/Minimal Revenue', text: 'The company is not yet selling a product at scale. Any revenue is likely from grants or collaborations.' }, { title: 'High R&D Expense', text: 'The income statement is dominated by R&D costs, reflecting the core activity of the business.' }, { title: 'Negative Net Income & CFO', text: 'Significant losses are expected. The company is burning cash on its operations.' }, { title: 'Cash from Financing', text: 'Survival depends on raising capital from investors (venture capital, IPOs) to fund R&D and operations, as seen in the large positive CFF.' }, { title: 'Strong Cash Position', text: 'The balance sheet shows a large cash balance relative to other assets, which is the company\'s lifeblood.' }, ] },
+          'early-growth': { id: 'early-growth', label: 'Early Growth', companyName: 'Snap Inc. (Early Growth)', year: 'c. 2018', description: 'A tech company with a rapidly growing user base and revenue, but profitability is not yet a priority. The focus is on scaling, user acquisition, and gaining market share.', incomeStatement: { 'Revenue': 1180, 'Cost of Revenue': -760, 'Gross Profit': 420, 'Research & Development': -790, 'Sales & Marketing': -520, 'General & Administrative': -400, 'Operating Income': -1290, 'Net Income': -1250, }, balanceSheet: { 'Cash & Equivalents': 1500, 'Marketable Securities': 1600, 'Accounts Receivable': 450, 'Total Assets': 3800, 'Accounts Payable': 150, 'Accrued Expenses': 650, 'Long-term Debt': 0, 'Total Liabilities': 900, 'Total Equity': 2900, }, cashFlow: { 'Cash from Operations (CFO)': -800, 'Cash from Investing (CFI)': -1300, 'Cash from Financing (CFF)': 10, 'Net Change in Cash': -2090, }, analysis: [ { title: 'Rapid Revenue Growth', text: 'Revenue is growing quickly year-over-year, but from a relatively small base.' }, { title: 'High Operating Expenses', text: 'Expenses (R&D, S&M) are extremely high relative to revenue, leading to large operating losses.' }, { title: 'Continued Cash Burn', text: 'Cash Flow from Operations is still negative as the company invests in growth faster than it generates cash from customers.' }, { title: 'Investment in Scale', text: 'Negative CFI often reflects acquisitions or investments in infrastructure needed to support growth.' }, { title: 'Strong Equity Base', text: 'The company is funded by equity from its IPO and prior funding rounds, not debt.' }, ] },
+          'high-growth': { id: 'high-growth', label: 'High Growth', companyName: 'NVIDIA (High Growth)', year: 'c. 2017', description: 'A technology company is experiencing explosive growth as its products find new, massive markets (e.g., AI, Data Centers). It is profitable, but still reinvesting heavily to capitalise on the opportunity.', incomeStatement: { 'Revenue': 6910, 'Cost of Revenue': -2850, 'Gross Profit': 4060, 'Research & Development': -1460, 'Sales & Marketing': -700, 'Operating Income': 1900, 'Net Income': 1670, }, balanceSheet: { 'Cash & Equivalents': 6200, 'Accounts Receivable': 1100, 'Inventory': 850, 'Property, Plant & Equipment': 1500, 'Total Assets': 11200, 'Accounts Payable': 500, 'Long-term Debt': 2000, 'Total Liabilities': 3800, 'Total Equity': 7400, }, cashFlow: { 'Cash from Operations (CFO)': 2050, 'Cash from Investing (CFI)': -1400, 'Cash from Financing (CFF)': -250, 'Net Change in Cash': 400, }, analysis: [ { title: 'Accelerating Revenue', text: 'Top-line growth is significant and accelerating.' }, { title: 'Profitability Achieved', text: 'The company is solidly profitable, with strong gross and operating margins.' }, { title: 'Positive CFO', text: 'Operations are now generating significant cash, a key milestone. This cash can be used to self-fund growth.' }, { title: 'Heavy Reinvestment', text: 'CFI is still significantly negative as the company invests in R&D, acquisitions, and capital expenditures to build its moat.' }, { title: 'Shift in Financing', text: 'CFF may turn negative as the company begins to pay down debt or even start small share buybacks.' }, ] },
+          'mature': { id: 'mature', label: 'Mature', companyName: 'Coca-Cola (Mature)', year: 'c. 2023', description: 'A global consumer goods company with a dominant market position. Growth is slow and predictable. The focus is on operational efficiency, brand management, and returning capital to shareholders.', incomeStatement: { 'Revenue': 45750, 'Cost of Revenue': -18080, 'Gross Profit': 27670, 'Selling, General & Admin': -15000, 'Operating Income': 12670, 'Net Income': 10700, }, balanceSheet: { 'Cash & Equivalents': 13700, 'Accounts Receivable': 4000, 'Inventory': 4500, 'Property, Plant & Equipment': 22000, 'Goodwill & Intangibles': 25000, 'Total Assets': 97700, 'Accounts Payable': 10500, 'Long-term Debt': 35000, 'Total Liabilities': 68500, 'Total Equity': 29200, }, cashFlow: { 'Cash from Operations (CFO)': 11600, 'Cash from Investing (CFI)': -3100, 'Cash from Financing (CFF)': -9000, 'Net Change in Cash': -500, }, analysis: [ { title: 'Stable & Predictable Revenue', text: 'Revenue growth is modest, often in line with GDP or inflation. Focus is on protecting market share.' }, { title: 'Focus on Profitability', text: 'Very strong and stable profit margins. Cost control and efficiency are key drivers.' }, { title: 'Massive Cash from Operations', text: 'The company is a "cash cow," generating large, reliable cash flows from its core business.' }, { title: 'Capital Return to Shareholders', text: 'CFF is highly negative, driven by paying dividends and buying back stock, rather than raising capital.' }, { title: 'Large, Leveraged Balance Sheet', text: 'Assets include significant goodwill from past acquisitions. The company uses debt strategically to manage its capital structure.' }, ] },
+          'decline': { id: 'decline', label: 'Decline', companyName: 'Legacy Retailer (Decline)', year: 'c. 2018', description: 'A legacy retailer is struggling with structural industry shifts, changing technology, or new competition. The focus is on survival, cost-cutting, and liquidating assets.', incomeStatement: { 'Revenue': 22000, 'Cost of Revenue': -18000, 'Gross Profit': 4000, 'Selling, General & Admin': -5500, 'Restructuring & Impairments': -1500, 'Operating Income': -3000, 'Net Income': -3200, }, balanceSheet: { 'Cash': 800, 'Inventory': 3000, 'Property, Plant & Equipment': 4000, 'Goodwill & Intangibles': 500, 'Total Assets': 8300, 'Accounts Payable': 2500, 'Long-term Debt': 6000, 'Total Liabilities': 9500, 'Total Equity': -1200, }, cashFlow: { 'Cash from Operations (CFO)': -1000, 'Cash from Investing (CFI)': 500, 'Cash from Financing (CFF)': 600, 'Net Change in Cash': 100, }, analysis: [ { title: 'Shrinking Revenue', text: 'Top-line sales are consistently falling as the company loses market share and relevance.' }, { title: 'Margin Collapse', text: 'High fixed costs and discounting pressure lead to collapsing gross and operating margins, resulting in significant losses.' }, { title: 'Negative CFO', text: 'The core business is no longer generating cash, a critical sign of distress.' }, { title: 'Asset Sales (Positive CFI)', text: 'CFI turns positive not from smart investments, but from selling off property, brands, or divisions to raise cash for survival.' }, { title: 'Eroding Balance Sheet', text: 'Assets are written down or sold, while debt remains high. Equity can become negative (insolvency).' }, ] }
+        };
+
+        let unmatchedStages = [];
+        let currentStageData = null;
+
+        const shuffleArray = (array) => {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        };
+
+        function renderTable(tbodyId, data) {
+            const tbody = document.getElementById(tbodyId);
+            tbody.innerHTML = '';
+            for (const [key, value] of Object.entries(data)) {
+                tbody.innerHTML += `
+                    <tr class="border-b border-gray-200 last:border-b-0">
+                        <td class="py-3 pr-4 font-medium text-gray-700">${key}</td>
+                        <td class="py-3 pl-4 text-right font-mono ${value < 0 ? 'text-red-600' : 'text-gray-800'}">
+                            ${value.toLocaleString()}
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        function renderAnalysisCards(analysisData) {
+            const container = document.getElementById('analysis-cards');
+            container.innerHTML = '';
+            analysisData.forEach(({ title, text }) => {
+                container.innerHTML += `
+                    <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+                        <h4 class="font-semibold text-blue-800 mb-1">${title}</h4>
+                        <p class="text-sm text-blue-700">${text}</p>
+                    </div>`;
+            });
+        }
+        
+        function renderGuessButtons(isCorrectGuess = false) {
+            const buttonContainer = document.getElementById('guess-buttons');
+            buttonContainer.innerHTML = '';
+            const stages = Object.values(financialData);
+            stages.forEach(({ id, label }) => {
+                const button = document.createElement('button');
+                button.textContent = label;
+                button.dataset.guessId = id;
+                button.className = `px-5 py-2 text-base font-semibold rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 bg-gray-100 text-gray-700 hover:bg-gray-200`;
+                if (isCorrectGuess) {
+                    button.disabled = true;
+                    button.classList.add('opacity-50');
+                } else {
+                    button.onclick = () => handleGuess(id, button);
+                }
+                buttonContainer.appendChild(button);
+            });
+        }
+
+        function renderFeedback(isCorrect, onNext) {
+            const container = document.getElementById('feedback-container');
+            if (isCorrect) {
+                container.innerHTML = `<div class="feedback-card bg-green-100 text-green-800 p-3 rounded-lg font-semibold">Correct! Well done.</div>`;
+                const nextButton = document.createElement('button');
+                nextButton.textContent = 'Next Question →';
+                nextButton.className = 'mt-4 px-6 py-2 bg-green-600 text-white font-semibold rounded-lg shadow hover:bg-green-700 transition-colors';
+                nextButton.onclick = onNext;
+                document.getElementById('guess-buttons').innerHTML = '';
+                document.getElementById('guess-buttons').appendChild(nextButton);
+            } else {
+                container.innerHTML = `<div class="feedback-card bg-red-100 text-red-800 p-3 rounded-lg font-semibold">Not quite. Try again!</div>`;
+            }
+        }
+
+        function handleGuess(guessId, buttonEl) {
+            const isCorrect = guessId === currentStageData.id;
+            document.getElementById('feedback-container').innerHTML = ''; // Clear previous feedback
+            
+            if (isCorrect) {
+                // Disable all guess buttons
+                document.querySelectorAll('#guess-buttons button').forEach(btn => {
+                    btn.disabled = true;
+                    // Keep the correct button green
+                    if(btn.dataset.guessId === guessId) {
+                         btn.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+                         btn.classList.add('bg-green-500', 'text-white');
+                    }
+                });
+                
+                document.getElementById('company-name').textContent = currentStageData.companyName;
+                document.getElementById('company-year').textContent = currentStageData.year;
+                renderFeedback(true, nextRound);
+
+            } else {
+                buttonEl.disabled = true;
+                buttonEl.classList.remove('bg-gray-100', 'hover:bg-gray-200');
+                buttonEl.classList.add('bg-red-500', 'text-white', 'opacity-70');
+                renderFeedback(false);
+            }
+        }
+
+        function nextRound() {
+            if (unmatchedStages.length === 0) {
+                document.getElementById('game-area').classList.add('hidden');
+                document.querySelector('.sticky').classList.add('hidden');
+                document.getElementById('game-over-screen').classList.remove('hidden');
+                return;
+            }
+
+            currentStageData = unmatchedStages.pop();
+            
+            // Reset UI
+            document.getElementById('company-name').textContent = '? ? ?';
+            document.getElementById('company-year').textContent = '';
+            document.getElementById('feedback-container').innerHTML = '';
+
+            // Render content
+            document.getElementById('company-description').textContent = currentStageData.description;
+            renderTable('income-statement-body', currentStageData.incomeStatement);
+            renderTable('balance-sheet-body', currentStageData.balanceSheet);
+            renderTable('cash-flow-body', currentStageData.cashFlow);
+            renderAnalysisCards(currentStageData.analysis);
+            renderGuessButtons();
+        }
+
+        function startGame() {
+            // Show game, hide end screen
+            document.getElementById('game-area').classList.remove('hidden');
+            document.querySelector('.sticky').classList.remove('hidden');
+            document.getElementById('game-over-screen').classList.add('hidden');
+
+            unmatchedStages = shuffleArray([...Object.values(financialData)]);
+            nextRound();
+        }
+
+        // Initial render
+        window.onload = () => {
+            startGame();
+            document.getElementById('play-again-button').onclick = startGame;
+        };
+    </script>
+</body>
+</html>
